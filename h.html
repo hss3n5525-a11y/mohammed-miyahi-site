@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>المهندس محمد المياحي</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    /* === Preloader === */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.7s;
+    }
+    .spinner {
+      border: 8px solid #f3f3f3;
+      border-top: 8px solid #2980b9;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    .fade-in { opacity: 0; transform: translateY(18px); animation: fadeIn 0.7s forwards;}
+    @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+    .slide-in-top { opacity: 0; transform: translateY(-24px); animation: slideInTop 0.8s forwards;}
+    @keyframes slideInTop { to { opacity: 1; transform: translateY(0); } }
+    body.dark { background: #1a202c; color: #f4f4f9; }
+    body.dark header, body.dark .province-bar { background: #181f2a !important; color: #f3f3f3 !important; }
+    body.dark .card { background: #232a3b; color: #f4f4f9; }
+    body.dark .stat-box { background: #222b38; color: #f4f4f9; }
+    body.dark table th, body.dark table tr { background: #1a202c !important; color: #f4f4f9 !important; }
+    body.dark input, body.dark button { background: #232a3b; color: #f3f3f3; border-color: #334; }
+    body.dark .spinner { border-top: 8px solid #f4f4f9; }
+
+    body { margin: 0; font-family: "Tahoma", sans-serif; background: #f4f4f9; display: flex; flex-direction: column; height: 100vh; transition: background 0.4s, color 0.4s;}
+    header { background: linear-gradient(90deg, #2c3e50 60%, #2980b9 100%); color: white; padding: 15px; text-align: center; font-size: 22px; font-weight: bold; position: sticky; top: 0; z-index: 99; }
+    #themeToggle { position: absolute; left: 25px; top: 15px; background: none; border: none; font-size: 22px; cursor: pointer; color: #fff; z-index: 100; transition: color 0.3s;}
+    body.dark #themeToggle { color: #ffc700; }
+    .container { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 20px; overflow-y: auto; min-height: 0;}
+    .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,0.14); text-align: center; width: 95%; max-width: 1200px; transition: background 0.3s, color 0.3s;}
+    input[type="password"], input[type="number"] { width: 90%; padding: 10px; margin: 15px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; transition: background 0.2s, color 0.2s, border 0.2s;}
+    button { width: 100%; padding: 12px; border: none; border-radius: 8px; background: linear-gradient(90deg, #2980b9, #16a085); color: white; font-size: 16px; cursor: pointer; margin-top: 10px; transition: background 0.3s;}
+    button:hover { background: linear-gradient(90deg, #1f6391, #13856d);}
+    #dashboard, #adminPage, #employeePage, #reportPage { display: none;}
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;}
+    .stat-box { background: #ecf0f1; padding: 20px; border-radius: 10px; box-shadow: 0 3px 6px rgba(0,0,0,0.15); font-size: 18px; font-weight: bold; transition: background 0.3s, color 0.3s;}
+    .stat-box span { display: block; font-size: 24px; margin-top: 10px; color: #2c3e50;}
+    .province-bar { background: #34495e; color: white; padding: 10px; margin-top: 25px; border-radius: 8px; font-size: 18px; font-weight: bold; text-align: center;}
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 16px;}
+    table th, table td { border: 1px solid #ccc; padding: 10px; text-align: center;}
+    table th { background: #2c3e50; color: white; position: sticky; top: 0; z-index: 2;}
+    table tr:nth-child(even) { background: #f9f9f9;}
+    @media (max-width: 700px) {
+      .card { padding: 12px;}
+      .stats { grid-template-columns: 1fr;}
+      table, thead, tbody, th, td, tr { display: block;}
+      table thead { display: none;}
+      table tr { margin-bottom: 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.10); background: #fff; padding: 10px;}
+      table td { border: none; padding: 7px 0; position: relative;}
+      table td:before { content: attr(data-label); font-weight: bold; color: #2980b9; margin-left: 7px;}
+    }
+    .employee-buttons { display: flex; flex-direction: column; gap: 15px; margin-top: 20px;}
+    .employee-buttons button { width: 100%; font-size: 18px; padding: 15px; background: #16a085; transition: background 0.3s;}
+    .employee-buttons button:hover { background: #13856d;}
+    .highlight-row { animation: highlight 1.3s;}
+    @keyframes highlight { 0% { background: #fffbe5; } 50% { background: #ffe266; } 100% { background: inherit; } }
+    .sort-btns { margin: 8px 0 4px 0; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;}
+    .sort-btns button { padding: 7px 16px; font-size: 13px; border-radius: 6px; background: #2c3e50; color: #fff; border: none; cursor: pointer; transition: background 0.3s;}
+    .sort-btns button:hover { background: #2980b9;}
+    .search-bar { width: 60%; margin: 0 auto 8px auto; direction: rtl; display: block; padding: 6px 12px; border-radius: 7px; border: 1px solid #ccc; font-size: 16px; background: #f4f4f9; transition: background 0.3s;}
+    .add-center-form { display: flex; gap: 10px; margin: 16px auto 6px auto; justify-content: center; flex-wrap: wrap; align-items: center;}
+    .add-center-form input { padding: 7px 12px; border-radius: 7px; border: 1px solid #ccc; font-size: 15px; width: 140px;}
+    .add-center-form button { padding: 7px 18px; border-radius: 7px; background: #16a085; color: #fff; border: none; cursor: pointer; font-size: 15px; transition: background 0.3s;}
+    .add-center-form button:hover { background: #13856d;}
+    .delete-btn { background: #e74c3c; color: white; border: none; border-radius: 7px; padding: 6px 14px; cursor: pointer; font-size: 13px; margin-left: 6px; transition: background 0.3s;}
+    .delete-btn:hover { background: #c0392b;}
+    .total-row { background: #f0fff0; font-weight: bold; color: #27ae60;}
+    .editable-cell { background: #f6faff; cursor: pointer; transition: background 0.2s;}
+    .editable-cell:focus { outline: 2px solid #2980b9; background: #ffe266;}
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.18); z-index: 1002; display:none; align-items:center;justify-content:center;}
+    .modal-box { background:#fff;padding:22px 20px;border-radius:12px;box-shadow:0 5px 24px #0002; min-width:240px;text-align:center;}
+    .modal-box button {margin:10px 5px;}
+  </style>
+</head>
+<body>
+  <!-- Preloader -->
+  <div id="preloader">
+    <div class="spinner"></div>
+  </div>
+  <header>
+    المهندس محمد المياحي
+    <button id="themeToggle" title="تبديل الوضع">🌙</button>
+  </header>
+  <!-- تسجيل الدخول -->
+  <div class="container fade-in" id="login">
+    <div class="card" style="max-width: 300px;">
+      <h3>تسجيل الدخول</h3>
+      <input type="password" id="password" placeholder="أدخل الكود الخاص">
+      <button onclick="login()">دخول</button>
+      <p id="error" style="color:red; display:none;">الكود غير صحيح ❌</p>
+    </div>
+  </div>
+  <!-- لوحة البداية -->
+  <div class="container fade-in" id="dashboard">
+    <div class="card" style="max-width: 300px;">
+      <h3>مرحباً بك</h3>
+      <button onclick="openPage('adminPage')">الإدارة</button>
+      <button onclick="openPage('employeePage')">موظف كيان</button>
+    </div>
+  </div>
+  <!-- صفحة الإدارة -->
+  <div class="container fade-in" id="adminPage">
+    <div class="card">
+      <h2>نتائج أصوات محمد المياحي</h2>
+      <div class="stats">
+        <div class="stat-box">إجمالي المراكز <span id="totalCenters">0</span></div>
+        <div class="stat-box">مراكز قدمت تقارير <span id="reportedCenters">0</span></div>
+        <div class="stat-box">مراكز لم تقدم تقارير <span id="notReportedCenters">0</span></div>
+        <div class="stat-box">تقرير الساعة 9 <span id="report9">0</span></div>
+        <div class="stat-box">تقرير الساعة 11 <span id="report11">0</span></div>
+        <div class="stat-box">تقرير الساعة 1 <span id="report1">0</span></div>
+        <div class="stat-box">تقرير الساعة 3 <span id="report3">0</span></div>
+        <div class="stat-box">تقرير الساعة 5 <span id="report5">0</span></div>
+        <div class="stat-box" style="background:#27ae60; color:white;">المجموع الكلي <span id="totalAll">0</span></div>
+      </div>
+      <div class="province-bar">محافظة البصرة</div>
+      <!-- بحث وفرز وإضافة -->
+      <input type="text" class="search-bar" id="searchInput" placeholder="ابحث باسم المركز...">
+      <div class="sort-btns">
+        <button onclick="sortTable('name')">ترتيب حسب اسم المركز</button>
+        <button onclick="sortTable('votes')">ترتيب حسب عدد الأصوات</button>
+      </div>
+      <form class="add-center-form" onsubmit="addCenter(event)">
+        <input type="text" id="centerNameInput" placeholder="اسم المركز" required>
+        <input type="number" id="centerVotesInput" placeholder="عدد الأصوات" required min="0">
+        <button type="submit">إضافة مركز</button>
+      </form>
+      <table id="dataTable">
+        <thead>
+          <tr>
+            <th>اسم مركز الاقتراع</th>
+            <th>عدد الأصوات المرسلة</th>
+            <th>حذف/تعديل</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+          <tr class="total-row">
+            <td>المجموع الكلي</td>
+            <td id="totalCentersVotes">0</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+      <button class="delete-btn" onclick="confirmClearData()">🗑️ حذف كل النتائج</button>
+    </div>
+  </div>
+  <!-- Modal للحذف -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+      <div id="modalText"></div>
+      <button onclick="clearCenters(true)" style="background:#e74c3c;color:#fff;">نعم، حذف</button>
+      <button onclick="closeModal()" style="background:#27ae60;color:#fff;">إلغاء</button>
+    </div>
+  </div>
+  <!-- صفحة موظف كيان -->
+  <div class="container fade-in" id="employeePage">
+    <div class="card" style="max-width: 400px;">
+      <h2>تقارير موظف كيان</h2>
+      <div class="employee-buttons">
+        <button onclick="openReport('report9')">تقرير الساعة 9</button>
+        <button onclick="openReport('report11')">تقرير الساعة 11</button>
+        <button onclick="openReport('report1')">تقرير الساعة 1</button>
+        <button onclick="openReport('report3')">تقرير الساعة 3</button>
+        <button onclick="openReport('report5')">تقرير الساعة 5</button>
+      </div>
+    </div>
+  </div>
+  <!-- صفحة إدخال التقرير -->
+  <div class="container fade-in" id="reportPage">
+    <div class="card" style="max-width: 400px;">
+      <h2 id="reportTitle">إدخال التقرير</h2>
+      <input type="number" id="reportInput" placeholder="أدخل العدد" min="0">
+      <button onclick="saveReport()">حفظ</button>
+    </div>
+  </div>
+  <script>
+    // Preloader
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('preloader').style.opacity = '0';
+        setTimeout(() => document.getElementById('preloader').style.display = 'none', 700);
+      }, 700);
+    });
+
+    // Dark/Light Mode
+    const themeBtn = document.getElementById('themeToggle');
+    function setTheme(theme) {
+      document.body.classList.toggle('dark', theme === 'dark');
+      themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      localStorage.setItem('theme', theme);
+    }
+    themeBtn.onclick = () => setTheme(document.body.classList.contains('dark') ? 'light' : 'dark');
+
+    // Animations and Page Navigation + حفظ الصفحة الحالية دائما
+    function showWithAnimation(id, animation = 'fade-in') {
+      document.querySelectorAll(".container").forEach(c => c.style.display = "none");
+      const el = document.getElementById(id);
+      el.classList.add(animation);
+      el.style.display = "flex";
+      setTimeout(() => el.classList.remove(animation), 900);
+      history.pushState({page: id}, "", "#" + id);
+      localStorage.setItem('currentPage', id); // حفظ الصفحة
+    }
+    function openPage(pageId) { showWithAnimation(pageId); }
+    window.onpopstate = function(event) {
+      if (event.state && event.state.page) {
+        document.querySelectorAll(".container").forEach(c => c.style.display = "none");
+        const el = document.getElementById(event.state.page);
+        el.style.display = "flex";
+        el.classList.add('fade-in');
+        setTimeout(() => el.classList.remove('fade-in'), 900);
+        localStorage.setItem('currentPage', event.state.page); // حفظ الصفحة
+      }
+    };
+
+    // تسجيل الدخول
+    function login() {
+      const code = document.getElementById("password").value;
+      const errorMsg = document.getElementById("error");
+      if (code === "#mohammed1") {
+        showWithAnimation("dashboard", "slide-in-top");
+        errorMsg.style.display = "none";
+      } else {
+        errorMsg.style.display = "block";
+      }
+    }
+
+    // حفظ واسترجاع بيانات المراكز في LocalStorage
+    function getCenters() {
+      try {
+        return JSON.parse(localStorage.getItem('centersData')) || [
+          {name: "مركز 1", votes: 250},
+          {name: "مركز 2", votes: 320},
+          {name: "مركز 3", votes: 180}
+        ];
+      } catch { return []; }
+    }
+    function saveCenters(list) {
+      localStorage.setItem('centersData', JSON.stringify(list));
+    }
+
+    // حفظ واسترجاع بيانات التقارير في LocalStorage
+    function getReports() {
+      try {
+        return JSON.parse(localStorage.getItem('reportsData')) || {report9:0,report11:0,report1:0,report3:0,report5:0};
+      } catch { return {report9:0,report11:0,report1:0,report3:0,report5:0}; }
+    }
+    function saveReports(obj) {
+      localStorage.setItem('reportsData', JSON.stringify(obj));
+    }
+
+    // إدارة المراكز
+    let centersList = getCenters();
+    let sortType = null, sortDir = 1;
+    function renderTable(filter = "") {
+      let list = [...centersList];
+      if (filter) list = list.filter(c => c.name.includes(filter));
+      if (sortType === 'name') list.sort((a,b) => sortDir * a.name.localeCompare(b.name,'ar',{numeric:true}));
+      if (sortType === 'votes') list.sort((a,b) => sortDir * (b.votes - a.votes));
+      const tbody = document.querySelector('#dataTable tbody');
+      tbody.innerHTML = '';
+      list.forEach((center, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td data-label="اسم مركز الاقتراع">${center.name}</td>
+          <td data-label="عدد الأصوات المرسلة" class="editable-cell" tabindex="0" onclick="editCell(this,${idx})">${center.votes}</td>
+          <td>
+            <button class="delete-btn" onclick="deleteCenter(${idx})">حذف</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('totalCentersVotes').textContent = list.reduce((sum,c)=>sum+c.votes,0);
+      document.getElementById('totalCenters').textContent = centersList.length;
+      document.getElementById('reportedCenters').textContent = centersList.filter(c=>c.votes>0).length;
+      document.getElementById('notReportedCenters').textContent = centersList.filter(c=>c.votes==0).length;
+    }
+    function addCenter(e) {
+      e.preventDefault();
+      const name = document.getElementById('centerNameInput').value.trim();
+      const votes = Number(document.getElementById('centerVotesInput').value)||0;
+      if(!name) return;
+      centersList.push({name,votes});
+      saveCenters(centersList);
+      renderTable(document.getElementById('searchInput').value);
+      highlightLastRow();
+      e.target.reset();
+    }
+    function deleteCenter(idx) {
+      if (confirm("هل أنت متأكد أنك تريد حذف هذا المركز؟")) {
+        centersList.splice(idx,1);
+        saveCenters(centersList);
+        renderTable(document.getElementById('searchInput').value);
+      }
+    }
+    function editCell(td, idx) {
+      td.contentEditable = true;
+      td.focus();
+      td.onblur = function() {
+        let val = td.textContent.replace(/[^\d]/g,'');
+        val = val ? Math.max(0,parseInt(val)) : 0;
+        td.textContent = val;
+        td.contentEditable = false;
+        centersList[idx].votes = val;
+        saveCenters(centersList);
+        renderTable(document.getElementById('searchInput').value);
+        highlightEditedRow(idx);
+      }
+    }
+    function highlightLastRow() {
+      const trs = document.querySelectorAll('#dataTable tbody tr');
+      if (trs.length) {
+        trs[trs.length-1].classList.add('highlight-row');
+        setTimeout(()=>trs[trs.length-1].classList.remove('highlight-row'),1300);
+      }
+    }
+    function highlightEditedRow(idx) {
+      const trs = document.querySelectorAll('#dataTable tbody tr');
+      if (trs[idx]) {
+        trs[idx].classList.add('highlight-row');
+        setTimeout(()=>trs[idx].classList.remove('highlight-row'),1300);
+      }
+    }
+    function sortTable(type) {
+      if (sortType === type) sortDir *= -1;
+      else { sortType = type; sortDir = type==='votes'? -1 : 1; }
+      renderTable(document.getElementById('searchInput').value);
+    }
+    document.getElementById('searchInput').oninput = function() {
+      renderTable(this.value);
+    }
+    function confirmClearData() {
+      document.getElementById('modalText').textContent = "هل أنت متأكد من حذف كل نتائج المراكز؟ لا يمكن استرجاعها!";
+      document.getElementById('modalOverlay').style.display='flex';
+    }
+    function closeModal() {document.getElementById('modalOverlay').style.display='none';}
+    function clearCenters(run) {
+      if(run){
+        centersList = [];
+        saveCenters(centersList);
+        renderTable('');
+        closeModal();
+      }
+    }
+
+    // إدارة التقارير
+    let reportsObj = getReports();
+    function updateReportsView() {
+      for(let k in reportsObj){
+        if(document.getElementById(k)) document.getElementById(k).textContent = reportsObj[k];
+      }
+      document.getElementById('totalAll').textContent =
+        Object.values(reportsObj).reduce((a,b)=>a+b,0);
+    }
+    let currentReportId = null;
+    function openReport(reportId) {
+      currentReportId = reportId;
+      document.getElementById("reportInput").value = "";
+      document.getElementById("reportTitle").innerText = "إدخال " + document.querySelector("button[onclick=\"openReport('" + reportId + "')\"]").innerText;
+      showWithAnimation("reportPage", "fade-in");
+    }
+    function saveReport() {
+      let value = parseInt(document.getElementById("reportInput").value)||0;
+      value = value<0?0:value;
+      reportsObj[currentReportId]=value;
+      saveReports(reportsObj);
+      updateReportsView();
+      showWithAnimation("employeePage", "fade-in");
+    }
+
+    // تحميل الصفحة - إبقاء المستخدم في الصفحة الأخيرة بعد التحديث أو إعادة التحميل
+    window.onload = function() {
+      setTheme(localStorage.getItem('theme') || 'light');
+      centersList = getCenters();
+      reportsObj = getReports();
+      renderTable('');
+      updateReportsView();
+      let page = localStorage.getItem('currentPage') || 'login';
+      showWithAnimation(page, 'fade-in');
+    }
+  </script>
+</body>
+</html>
